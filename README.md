@@ -1,5 +1,3 @@
-# .github
-
 # 워크크 (WCC) — 개발 가이드
 
 MS 5기 1차 팀 프로젝트 **워크크**의 협업 규칙과 개발 가이드입니다.
@@ -12,9 +10,27 @@ MS 5기 1차 팀 프로젝트 **워크크**의 협업 규칙과 개발 가이드
 | Repository | 설명 | 기술 스택 | 배포 |
 |---|---|---|---|
 | `Meoning-Reosin-frontend` | 웹 화면 | Next.js | Vercel |
-| `Meoning-Reosin-backend` | API 서버 | FastAPI, PostgreSQL | GitHub Actions → ACR → ACA |
+| `Meoning-Reosin-backend` | API 서버 | FastAPI, PostgreSQL | GitHub Actions → ACR → ACA (main 병합 시 자동) |
 | `Meoning-Reosin-ai` | 사진 인식, 데이터 준비 | Azure AI Vision, Azure OpenAI | Blob Storage |
 | `Meoning-Reosin-infra` | 인프라 설정, 문서 | Azure | - |
+
+---
+
+## 공용 정보
+
+| 항목 | 값 |
+|---|---|
+| 백엔드 API | https://ca-meoningreosin-api.bluestone-a0ea8c88.westus2.azurecontainerapps.io |
+| API 문서 | 위 주소 + `/docs` |
+| 상태 확인 | 위 주소 + `/health` |
+| 프론트 | (Vercel 연결 후 추가) |
+| DB 조회 계정 | 인프라 담당에게 IP와 함께 개인 메시지로 요청 |
+| 사진·데이터 업로드 | 인프라 담당에게 방법 요청 |
+
+- 처음 접속은 10~20초 걸릴 수 있습니다 (요청이 없으면 서버가 꺼졌다 켜집니다).
+- **backend는 `main`에 병합하면 자동 배포됩니다** (3~5분). 결과는 backend `Actions` 탭의 `deploy`와 디스코드 알림에서 확인합니다.
+- 새 환경변수가 필요한 코드는 **병합 전에** 인프라 담당에게 알려 주세요 (Azure에 먼저 등록해야 합니다).
+- 자세한 인프라 정보: [Meoning-Reosin-infra](https://github.com/Meoning-Reosin/Meoning-Reosin-infra)
 
 ---
 
@@ -45,7 +61,8 @@ MS 5기 1차 팀 프로젝트 **워크크**의 협업 규칙과 개발 가이드
 | `chore/*` | 설정, 빌드, 기타 | `chore/dockerfile` |
 
 - 브랜치 이름은 **영어 소문자 + 하이픈(-)** 을 사용합니다.
-
+- PR 화면에 **Update branch** 버튼이 보이면 눌러서 최신 `main`에 맞춘 뒤 병합합니다.
+  
 ---
 
 ## 커밋 컨벤션
@@ -68,12 +85,12 @@ MS 5기 1차 팀 프로젝트 **워크크**의 협업 규칙과 개발 가이드
 
 **예시**
 
-'''
+```
 feat: 장소 추천 API 추가
 fix: 사진 업로드 시 500 오류 수정
 docs: 백엔드 실행 방법 추가
 chore: Dockerfile Python 3.12로 변경
-'''
+```
 
 - subject는 50자 이내, 마침표 없이 작성합니다.
 - PR 제목도 같은 형식으로 작성합니다 (Squash merge 시 PR 제목이 커밋 메시지가 됩니다).
@@ -121,6 +138,19 @@ Priority(`High` / `Medium` / `Low`)는 Projects 보드 필드로 지정합니다
 | Docker Desktop | 최신 | 백엔드, AI, 인프라 |
 | Azure CLI, azcopy, DBeaver | 최신 | 인프라 (필요 시 AI) |
 
+**맥·윈도우 명령 차이**
+
+| 작업 | 맥 | 윈도우 (PowerShell) |
+|---|---|---|
+| 가상환경 만들기 | `python3.12 -m venv .venv` | `py -3.12 -m venv .venv` |
+| 가상환경 켜기 | `source .venv/bin/activate` | `.venv\Scripts\Activate.ps1` |
+| 로컬 DB (backend) | `docker compose up -d` | 같음 (Docker Desktop, WSL2 기반) |
+| `.sh` 스크립트 | 터미널 | WSL2 또는 Git Bash |
+
+- 로컬 DB 주소: `DATABASE_URL=postgresql://dev:dev@localhost:5432/meoningreosin`
+- 줄바꿈은 레포의 `.gitattributes`가 LF로 맞춥니다. VS Code에 **EditorConfig** 확장을 설치해 주세요.
+- 파일·import 이름의 대소문자를 정확히 맞춰 주세요 (배포 서버는 리눅스라 대소문자를 구분합니다).
+
 각 레포의 실행 방법은 해당 레포 `README.md`를 참고해 주세요.
 
 ---
@@ -148,3 +178,4 @@ Priority(`High` / `Medium` / `Low`)는 Projects 보드 필드로 지정합니다
 ## 공지
 
 - **11/27** GitHub 협업 설정 완료. 이슈는 Projects 보드에서 생성해 주세요.
+- **11/30** 인프라 구축 완료. backend `main` 병합 시 자동 배포, 4개 레포 `main` 보호 규칙(PR + Squash merge만) 적용, 로컬 개발 DB(`docker-compose.yml`) 추가.
